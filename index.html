@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pound Counter</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #00d4ff;
+            --accent-color: #ff00cc;
+            --text-color: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --input-bg: rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+            overflow: hidden; /* Hide scrollbars for the background */
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            width: 90%;
+ 
+            position: relative;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* --- Clock Styles --- */
+        .clock-view h1 {
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .counter-wrapper {
+            margin: 2rem 0;
+        }
+
+        .currency-symbol {
+            font-size: 3rem;
+            vertical-align: top;
+            opacity: 0.8;
+            margin-right: 5px;
+        }
+
+        #counter {
+            font-size: 5rem;
+            font-weight: 700;
+            line-height: 1;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            font-variant-numeric: tabular-nums; 
+        }
+
+        .rate-display {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            background: rgba(0,0,0,0.2);
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            margin-top: 1rem;
+        }
+
+        /* --- Form Styles --- */
+        .setup-view h2 {
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.2rem;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--glass-border);
+            background: var(--input-bg);
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus {
+            background: rgba(0, 0, 0, 0.4);
+            border-color: var(--primary-color);
+        }
+
+        button.btn-start {
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            border: none;
+            background: white;
+            color: #e73c7e;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            margin-top: 1rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        button.btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        /* Helper to hide elements */
+        .hidden {
+            display: none;
+        }
+
+        /* Floating decoration circles */
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.08);
+            z-index: -1;
+            pointer-events: none;
+        }
+        .c1 { width: 100px; height: 100px; top: -30px; left: -30px; }
+        .c2 { width: 150px; height: 150px; bottom: -50px; right: -20px; }
+
+        @media (max-width: 600px) {
+            #counter { font-size: 3.5rem; }
+            .currency-symbol { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="circle c1"></div>
+        <div class="circle c2"></div>
+
+        <div id="setup-panel" class="setup-view hidden">
+            <h2>Configure Clock</h2>
+            <form action="" method="GET">
+                <div class="input-group">
+                    <label for="titleInput">Task Title</label>
+                    <input type="text" id="titleInput" name="title" placeholder="e.g. Freelance Work" required>
+                </div>
+                
+                <div class="input-group">
+                    <label for="rateInput">Rate (£ per minute)</label>
+                    <input type="number" id="rateInput" name="rate" placeholder="0.50" step="0.01" required>
+                </div>
+
+                <div class="input-group">
+                    <label for="startInput">Start Time</label>
+                    <input type="datetime-local" id="startInput" name="start" required>
+                </div>
+
+                <button type="submit" class="btn-start">Start Tracking</button>
+            </form>
+        </div>
+        
+        <div id="clock-panel" class="clock-view hidden">
+            <h1 id="title-display">Title</h1>
+            
+            <div class="counter-wrapper">
+                <span class="currency-symbol">£</span><span id="counter">0.00</span>
+            </div>
+
+            <div class="rate-display">
+                <span id="rate-text">£0.00</span> / min
+            </div>
+            
+            <div style="margin-top:20px;">
+                <a href="?" style="color:white; opacity:0.6; font-size:0.8rem; text-decoration:none;">Stop / Reset</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Get Query Parameters
+        const params = new URLSearchParams(window.location.search);
+        
+        const setupPanel = document.getElementById('setup-panel');
+        const clockPanel = document.getElementById('clock-panel');
+
+        // 2. Logic: Setup Mode vs Clock Mode
+        if (params.has('rate') && params.has('start')) {
+            // --- CLOCK MODE ---
+            setupPanel.classList.add('hidden');
+            clockPanel.classList.remove('hidden');
+            initClock();
+        } else {
+            // --- SETUP MODE ---
+            setupPanel.classList.remove('hidden');
+            clockPanel.classList.add('hidden');
+            initSetup();
+        }
+
+        // --- Setup Logic ---
+        function initSetup() {
+            // Set default date to Now (Local Time)
+            const now = new Date();
+            // Adjust for timezone offset to format correctly for datetime-local
+            const offsetMs = now.getTimezoneOffset() * 60000;
+            const localISOTime = (new Date(now - offsetMs)).toISOString().slice(0, 16);
+            
+            document.getElementById('startInput').value = localISOTime;
+        }
+
+        // --- Clock Logic ---
+        function initClock() {
+            const config = {
+                title: params.get('title') || "Current Session",
+                ratePerMinute: parseFloat(params.get('rate')),
+                startTime: new Date(params.get('start'))
+            };
+
+            const elTitle = document.getElementById('title-display');
+            const elCounter = document.getElementById('counter');
+            const elRateText = document.getElementById('rate-text');
+
+            elTitle.textContent = config.title;
+            elRateText.textContent = "£" + config.ratePerMinute.toFixed(2);
+
+            function updateCounter() {
+                const now = new Date();
+                const differenceInMs = now - config.startTime;
+                
+                let totalPounds = 0;
+                
+                if (differenceInMs > 0) {
+                    const minutesElapsed = differenceInMs / 60000;
+                    totalPounds = minutesElapsed * config.ratePerMinute;
+                }
+
+                // Format: 1,234.56
+                const formatted = totalPounds.toLocaleString('en-GB', {
+                    minimumFractionDigits: 2,
+                    maximumFractionDigits: 2
+                });
+
+                elCounter.textContent = formatted;
+                requestAnimationFrame(updateCounter);
+            }
+
+            // Start Animation
+            if (!isNaN(config.ratePerMinute) && !isNaN(config.startTime.getTime())) {
+                updateCounter();
+            } else {
+                elCounter.textContent = "Error";
+                elTitle.textContent = "Invalid Parameters";
+            }
+        }
+    </script>
+</body>
+</html>
